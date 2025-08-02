@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja" ng-app="taxReturnApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>確定申告システム</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body ng-controller="MainController">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#/">
+                <i class="fas fa-calculator"></i> 確定申告システム
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item" ng-show="isAuthenticated()">
+                        <a class="nav-link" href="#/dashboard">
+                            <i class="fas fa-tachometer-alt"></i> ダッシュボード
+                        </a>
+                    </li>
+                    <li class="nav-item" ng-show="isAuthenticated()">
+                        <a class="nav-link" href="#/tax-returns">
+                            <i class="fas fa-file-alt"></i> 確定申告書
+                        </a>
+                    </li>
+                    <li class="nav-item" ng-show="isAuthenticated()">
+                        <a class="nav-link" href="#/profile">
+                            <i class="fas fa-user"></i> プロフィール
+                        </a>
+                    </li>
+                    <li class="nav-item" ng-show="isAdmin()">
+                        <a class="nav-link" href="#/admin">
+                            <i class="fas fa-cog"></i> 管理画面
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item" ng-show="!isAuthenticated()">
+                        <a class="nav-link" href="#/login">
+                            <i class="fas fa-sign-in-alt"></i> ログイン
+                        </a>
+                    </li>
+                    <li class="nav-item" ng-show="!isAuthenticated()">
+                        <a class="nav-link" href="#/register">
+                            <i class="fas fa-user-plus"></i> 新規登録
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown" ng-show="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> {{currentUser.firstName}}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#/profile">プロフィール</a></li>
+                            <li><a class="dropdown-item" href="#/settings">設定</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" ng-click="logout()">ログアウト</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mt-4">
+        <!-- Loading Spinner -->
+        <div class="text-center" ng-show="loading">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">読み込み中...</span>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div class="alert alert-success alert-dismissible fade show" ng-show="alert.success" role="alert">
+            <i class="fas fa-check-circle"></i> {{alert.message}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div class="alert alert-danger alert-dismissible fade show" ng-show="alert.error" role="alert">
+            <i class="fas fa-exclamation-circle"></i> {{alert.message}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Route Content -->
+        <div ng-view></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>確定申告システム</h5>
+                    <p class="text-muted">安全で簡単な確定申告をサポートします。</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted">&copy; 2024 確定申告システム. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AngularJS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-sanitize.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-animate.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-messages.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-cookies.min.js"></script>
+    <!-- Moment.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <!-- Lodash -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/controllers/MainController.js"></script>
+    <script src="js/controllers/AuthController.js"></script>
+    <script src="js/controllers/DashboardController.js"></script>
+    <script src="js/controllers/TaxReturnController.js"></script>
+    <script src="js/controllers/ProfileController.js"></script>
+    <script src="js/controllers/AdminController.js"></script>
+    <script src="js/services/AuthService.js"></script>
+    <script src="js/services/TaxReturnService.js"></script>
+    <script src="js/services/UserService.js"></script>
+    <script src="js/directives/validation.js"></script>
+    <script src="js/filters/currency.js"></script>
+</body>
+</html> 

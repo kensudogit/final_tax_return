@@ -1,0 +1,35 @@
+{
+  "name": "tax-return-frontend",
+  "version": "1.0.0",
+  "description": "確定申告システムのフロントエンド",
+  "main": "index.js",
+  "scripts": {
+    "start": "http-server -p 4200 -c-1",
+    "build": "echo 'Build completed'",
+    "test": "echo 'No tests specified'"
+  },
+  "dependencies": {
+    "angular": "^1.8.3",
+    "angular-route": "^1.8.3",
+    "angular-sanitize": "^1.8.3",
+    "angular-animate": "^1.8.3",
+    "angular-messages": "^1.8.3",
+    "angular-cookies": "^1.8.3",
+    "bootstrap": "^5.3.0",
+    "jquery": "^3.7.0",
+    "popper.js": "^1.16.1",
+    "moment": "^2.29.4",
+    "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "keywords": [
+    "angularjs",
+    "tax",
+    "return",
+    "frontend"
+  ],
+  "author": "Tax Return System Team",
+  "license": "MIT"
+} 

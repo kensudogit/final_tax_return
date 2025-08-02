@@ -1,0 +1,76 @@
+services:
+  # PostgreSQL データベース
+  postgres:
+    image: postgres:15-alpine
+    container_name: taxreturn-postgres
+    environment:
+      POSTGRES_DB: taxreturn
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - taxreturn-network
+    restart: unless-stopped
+
+  # Spring Boot アプリケーション
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taxreturn-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/taxreturn
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8085:8080"
+    depends_on:
+      - postgres
+    networks:
+      - taxreturn-network
+    restart: unless-stopped
+    volumes:
+      - ./uploads:/app/uploads
+
+  # AngularJS フロントエンド
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: taxreturn-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    networks:
+      - taxreturn-network
+    restart: unless-stopped
+
+  # Nginx リバースプロキシ
+  nginx:
+    image: nginx:alpine
+    container_name: taxreturn-nginx
+    ports:
+      - "8086:80"
+      - "8443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - taxreturn-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  taxreturn-network:
+    driver: bridge 
