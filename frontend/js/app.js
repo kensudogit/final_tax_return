@@ -1,14 +1,14 @@
 // 確定申告システム AngularJS アプリケーション
-angular.module('taxReturnApp', [
+var app = angular.module('taxReturnApp', [
     'ngRoute',
     'ngSanitize',
     'ngAnimate',
     'ngMessages',
     'ngCookies'
-])
+]);
 
 // ルート設定
-.config(['$routeProvider', '$locationProvider', function($routeProvider, $locationProvider) {
+app.config(['$routeProvider', '$locationProvider', function($routeProvider, $locationProvider) {
     $routeProvider
         .when('/', {
             templateUrl: 'views/home.html',
@@ -91,53 +91,31 @@ angular.module('taxReturnApp', [
     
     // HTML5モードを有効化
     $locationProvider.html5Mode(false);
-}])
+}]);
 
 // HTTP設定
-.config(['$httpProvider', function($httpProvider) {
+app.config(['$httpProvider', function($httpProvider) {
     // インターセプターを追加
     $httpProvider.interceptors.push('AuthInterceptor');
-}])
+}]);
 
 // 定数設定
-.constant('API_BASE_URL', 'http://localhost:8080/api')
-.constant('APP_CONFIG', {
+app.constant('API_BASE_URL', 'http://localhost:8080/api');
+app.constant('APP_CONFIG', {
     version: '1.0.0',
     name: '確定申告システム',
     year: new Date().getFullYear()
-})
-
-// フィルター
-.filter('currency', function() {
-    return function(amount) {
-        if (!amount && amount !== 0) return '¥0';
-        return '¥' + Number(amount).toLocaleString();
-    };
-})
-
-.filter('date', function() {
-    return function(date) {
-        if (!date) return '';
-        return moment(date).format('YYYY年MM月DD日');
-    };
-})
-
-.filter('datetime', function() {
-    return function(date) {
-        if (!date) return '';
-        return moment(date).format('YYYY年MM月DD日 HH:mm');
-    };
-})
+});
 
 // ディレクティブ
-.directive('loadingSpinner', function() {
+app.directive('loadingSpinner', function() {
     return {
         restrict: 'E',
         template: '<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">読み込み中...</span></div></div>'
     };
-})
+});
 
-.directive('validationMessage', function() {
+app.directive('validationMessage', function() {
     return {
         restrict: 'A',
         require: 'ngModel',
@@ -153,33 +131,10 @@ angular.module('taxReturnApp', [
             });
         }
     };
-})
-
-// インターセプター
-.factory('AuthInterceptor', ['$q', '$location', 'AuthService', function($q, $location, AuthService) {
-    return {
-        request: function(config) {
-            var token = AuthService.getToken();
-            if (token) {
-                config.headers.Authorization = 'Bearer ' + token;
-            }
-            return config;
-        },
-        response: function(response) {
-            return response;
-        },
-        responseError: function(rejection) {
-            if (rejection.status === 401) {
-                AuthService.logout();
-                $location.path('/login');
-            }
-            return $q.reject(rejection);
-        }
-    };
-}])
+});
 
 // ユーティリティサービス
-.service('Utils', function() {
+app.service('Utils', function() {
     this.formatCurrency = function(amount) {
         if (!amount && amount !== 0) return '¥0';
         return '¥' + Number(amount).toLocaleString();

@@ -4,7 +4,7 @@ spring:
   
   # データベース設定
   datasource:
-    url: jdbc:postgresql://localhost:5432/taxreturn
+    url: jdbc:postgresql://postgres:5432/taxreturn
     username: postgres
     password: password
     driver-class-name: org.postgresql.Driver
@@ -12,8 +12,8 @@ spring:
   # JPA設定
   jpa:
     hibernate:
-      ddl-auto: validate
-    show-sql: false
+      ddl-auto: create-drop
+    show-sql: true
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -21,9 +21,7 @@ spring:
         
   # Flyway設定
   flyway:
-    enabled: true
-    baseline-on-migrate: true
-    locations: classpath:db/migration
+    enabled: false
     
   # セキュリティ設定
   security:
